@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupe du Monde 2026 — Calendrier interactif</title>
+<style>
+  :root{
+    --primary:#0b3d91;
+    --accent:#e10600;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1a1a2e;
+    --muted:#6b7280;
+    --border:#e2e8f0;
+    --green:#0a8f4f;
+    --gold:#f5b301;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:70px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),#1d5fd6);
+    color:#fff;
+    padding:16px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1{margin:0;font-size:1.15rem;font-weight:700;}
+  header p{margin:4px 0 0;font-size:.75rem;opacity:.85;}
+  nav.tabs{
+    display:flex;
+    position:sticky;
+    top:64px;
+    z-index:19;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+  }
+  nav.tabs button{
+    flex:1;
+    padding:12px 4px;
+    border:none;
+    background:none;
+    font-size:.85rem;
+    font-weight:600;
+    color:var(--muted);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  nav.tabs button.active{
+    color:var(--primary);
+    border-bottom-color:var(--primary);
+  }
+  main{max-width:760px;margin:0 auto;padding:12px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .date-group{margin-bottom:18px;}
+  .date-title{
+    font-size:.8rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--muted);
+    margin:0 0 6px 4px;
+  }
+  .match-card{
+    background:var(--card);
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+    border:1px solid var(--border);
+  }
+  .match-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:.72rem;
+    color:var(--muted);
+    margin-bottom:8px;
+    flex-wrap:wrap;
+    gap:4px;
+  }
+  .badge{
+    background:#eef2ff;
+    color:var(--primary);
+    padding:2px 8px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:.7rem;
+  }
+  .badge.stage{background:#fff1e0;color:#b35900;}
+  .channel{font-style:italic;}
+  .teams-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .team{
+    flex:1;
+    font-size:.92rem;
+    font-weight:600;
+    line-height:1.3;
+  }
+  .team.away{text-align:right;}
+  .team .tag{
+    display:block;
+    font-size:.65rem;
+    font-weight:600;
+    color:var(--muted);
+    text-transform:none;
+  }
+  .score-inputs{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex-shrink:0;
+  }
+  .score-inputs input{
+    width:38px;
+    height:38px;
+    text-align:center;
+    font-size:1.05rem;
+    font-weight:700;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#fafbff;
+  }
+  .score-inputs input:focus{outline:2px solid var(--primary);}
+  .score-sep{font-weight:700;color:var(--muted);}
+  select.third-select, select.ko-select{
+    width:100%;
+    margin-top:6px;
+    padding:6px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    font-size:.8rem;
+    background:#fafbff;
+  }
+  .scorers-row{
+    display:flex;
+    gap:6px;
+    margin-top:6px;
+  }
+  .scorer-input{
+    width:100%;
+    flex:1;
+    min-width:0;
+    margin-top:0;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    font-size:.78rem;
+    background:#fafbff;
+    font-family:inherit;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .scorer-input::placeholder{color:#9aa3b2;}
+  .pen-row{
+    margin-top:6px;
+    font-size:.72rem;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .pen-row select{
+    padding:4px 6px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    font-size:.75rem;
+  }
+
+  .group-block{
+    background:var(--card);
+    border-radius:12px;
+    padding:10px 12px;
+    margin-bottom:14px;
+    border:1px solid var(--border);
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .group-block h3{
+    margin:0 0 8px;
+    font-size:.95rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .group-block h3 .reset-link{
+    font-size:.7rem;
+    font-weight:500;
+    color:var(--primary);
+    cursor:pointer;
+    text-decoration:underline;
+  }
+  table.standings{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.78rem;
+  }
+  table.standings th, table.standings td{
+    padding:5px 3px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+  }
+  table.standings th{
+    color:var(--muted);
+    font-weight:600;
+    font-size:.68rem;
+    text-transform:uppercase;
+  }
+  table.standings td.team-name{
+    text-align:left;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  table.standings td.pts{font-weight:700;color:var(--primary);}
+  tr.q-1 td.team-name{border-left:3px solid var(--green);padding-left:4px;}
+  tr.q-2 td.team-name{border-left:3px solid var(--gold);padding-left:4px;}
+  .order-btns{display:flex;flex-direction:column;gap:1px;}
+  .order-btns button{
+    border:none;background:#eef2ff;color:var(--primary);
+    border-radius:4px;width:18px;height:16px;font-size:.6rem;
+    cursor:pointer;line-height:1;padding:0;
+  }
+  .order-btns button:disabled{opacity:.25;cursor:default;}
+
+  .info-box{
+    background:#eef2ff;
+    border-left:4px solid var(--primary);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:.78rem;
+    color:#26314f;
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+  .empty-msg{
+    font-size:.8rem;
+    color:var(--muted);
+    text-align:center;
+    padding:12px;
+  }
+  .legend{
+    display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem;color:var(--muted);margin-bottom:10px;
+  }
+  .legend span{display:flex;align-items:center;gap:4px;}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;}
+  .legend i.q1{background:var(--green);}
+  .legend i.q2{background:var(--gold);}
+
+  .third-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-bottom:14px;}
+  .third-table th,.third-table td{padding:5px 4px;border-bottom:1px solid var(--border);text-align:center;}
+  .third-table td.team-name{text-align:left;font-weight:600;}
+  .third-table tr.qualified td{background:#e9f9ef;}
+  .third-table th{font-size:.65rem;text-transform:uppercase;color:var(--muted);}
+
+  .stage-title{
+    font-size:.95rem;
+    font-weight:700;
+    margin:18px 4px 8px;
+    color:var(--primary);
+    border-bottom:2px solid var(--primary);
+    padding-bottom:4px;
+  }
+  .footer-actions{
+    max-width:760px;margin:10px auto 30px;padding:0 12px;text-align:center;
+  }
+  .footer-actions button{
+    background:#fff;
+    border:1px solid var(--accent);
+    color:var(--accent);
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:.78rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .save-indicator{
+    position:fixed;
+    bottom:14px;left:50%;transform:translateX(-50%);
+    background:var(--green);
+    color:#fff;
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:.75rem;
+    opacity:0;
+    transition:opacity .3s;
+    pointer-events:none;
+    z-index:30;
+  }
+  .save-indicator.show{opacity:1;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 Coupe du Monde 2026</h1>
+  <p>Calendrier interactif • Diffusion M6 &amp; beIN Sports</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="calendar">Calendrier</button>
+  <button class="tab-btn" data-view="standings">Classements</button>
+  <button class="tab-btn" data-view="knockout">Phase finale</button>
+</nav>
+
+<main>
+  <section id="view-calendar" class="view active"></section>
+  <section id="view-standings" class="view"></section>
+  <section id="view-knockout" class="view"></section>
+</main>
+
+<div class="footer-actions">
+  <button id="reset-btn">Réinitialiser toutes les données</button>
+</div>
+<div class="save-indicator" id="save-indicator">Enregistré ✓</div>
+
+<script>
+/* ================= DONNÉES ================= */
+
+const GROUPS = {
+  A: ['Mexique 🇲🇽','Afrique du Sud 🇿🇦','Corée du Sud 🇰🇷','Rép. tchèque 🇨🇿'],
+  B: ['Canada 🇨🇦','Bosnie-Herzégovine 🇧🇦','Qatar 🇶🇦','Suisse 🇨🇭'],
+  C: ['Brésil 🇧🇷','Maroc 🇲🇦','Haïti 🇭🇹','Écosse \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'],
+  D: ['États-Unis 🇺🇸','Paraguay 🇵🇾','Australie 🇦🇺','Turquie 🇹🇷'],
+  E: ['Allemagne 🇩🇪','Curaçao 🇨🇼',"Côte d'Ivoire 🇨🇮",'Équateur 🇪🇨'],
+  F: ['Pays-Bas 🇳🇱','Japon 🇯🇵','Suède 🇸🇪','Tunisie 🇹🇳'],
+  G: ['Belgique 🇧🇪','Égypte 🇪🇬','Iran 🇮🇷','Nouvelle-Zélande 🇳🇿'],
+  H: ['Espagne 🇪🇸','Cap-Vert 🇨🇻','Arabie saoudite 🇸🇦','Uruguay 🇺🇾'],
+  I: ['France 🇫🇷','Sénégal 🇸🇳','Irak 🇮🇶','Norvège 🇳🇴'],
+  J: ['Argentine 🇦🇷','Algérie 🇩🇿','Autriche 🇦🇹','Jordanie 🇯🇴'],
+  K: ['Portugal 🇵🇹','Rép. Dém. Congo 🇨🇩','Ouzbékistan 🇺🇿','Colombie 🇨🇴'],
+  L: ['Angleterre \u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}','Croatie 🇭🇷','Ghana 🇬🇭','Panama 🇵🇦']
+};
+
+// Matchs de phase de groupes (72 matchs)
+const GROUP_MATCHES = [
+  {id:'g1',  date:'11/06', time:'21:00', group:'A', channel:'M6 & beIN Sports', home:'Mexique 🇲🇽', away:'Afrique du Sud 🇿🇦'},
+  {id:'g2',  date:'12/06', time:'04:00', group:'A', channel:'beIN Sports', home:'Corée du Sud 🇰🇷', away:'Rép. tchèque 🇨🇿'},
+  {id:'g3',  date:'12/06', time:'21:00', group:'B', channel:'M6 & beIN Sports', home:'Canada 🇨🇦', away:'Bosnie-Herzégovine 🇧🇦'},
+  {id:'g4',  date:'13/06', time:'03:00', group:'D', channel:'beIN Sports', home:'États-Unis 🇺🇸', away:'Paraguay 🇵🇾'},
+  {id:'g5',  date:'13/06', time:'21:00', group:'B', channel:'M6 & beIN Sports', home:'Qatar 🇶🇦', away:'Suisse 🇨🇭'},
+  {id:'g6',  date:'14/06', time:'00:00', group:'C', channel:'M6 & beIN Sports', home:'Brésil 🇧🇷', away:'Maroc 🇲🇦'},
+  {id:'g7',  date:'14/06', time:'03:00', group:'C', channel:'beIN Sports', home:'Haïti 🇭🇹', away:'Écosse \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'},
+  {id:'g8',  date:'14/06', time:'06:00', group:'D', channel:'beIN Sports', home:'Australie 🇦🇺', away:'Turquie 🇹🇷'},
+  {id:'g9',  date:'14/06', time:'19:00', group:'E', channel:'M6 & beIN Sports', home:'Allemagne 🇩🇪', away:'Curaçao 🇨🇼'},
+  {id:'g10', date:'14/06', time:'22:00', group:'F', channel:'M6 & beIN Sports', home:'Pays-Bas 🇳🇱', away:'Japon 🇯🇵'},
+  {id:'g11', date:'15/06', time:'01:00', group:'E', channel:'beIN Sports', home:"Côte d'Ivoire 🇨🇮", away:'Équateur 🇪🇨'},
+  {id:'g12', date:'15/06', time:'04:00', group:'F', channel:'beIN Sports', home:'Suède 🇸🇪', away:'Tunisie 🇹🇳'},
+  {id:'g13', date:'15/06', time:'18:00', group:'H', channel:'M6 & beIN Sports', home:'Espagne 🇪🇸', away:'Cap-Vert 🇨🇻'},
+  {id:'g14', date:'15/06', time:'21:00', group:'G', channel:'M6 & beIN Sports', home:'Belgique 🇧🇪', away:'Égypte 🇪🇬'},
+  {id:'g15', date:'16/06', time:'00:00', group:'H', channel:'M6 & beIN Sports', home:'Arabie saoudite 🇸🇦', away:'Uruguay 🇺🇾'},
+  {id:'g16', date:'16/06', time:'03:00', group:'G', channel:'beIN Sports', home:'Iran 🇮🇷', away:'Nouvelle-Zélande 🇳🇿'},
+  {id:'g17', date:'16/06', time:'21:00', group:'I', channel:'M6 & beIN Sports', home:'France 🇫🇷', away:'Sénégal 🇸🇳'},
+  {id:'g18', date:'17/06', time:'00:00', group:'I', channel:'M6 & beIN Sports', home:'Irak 🇮🇶', away:'Norvège 🇳🇴'},
+  {id:'g19', date:'17/06', time:'03:00', group:'J', channel:'beIN Sports', home:'Argentine 🇦🇷', away:'Algérie 🇩🇿'},
+  {id:'g20', date:'17/06', time:'06:00', group:'J', channel:'beIN Sports', home:'Autriche 🇦🇹', away:'Jordanie 🇯🇴'},
+  {id:'g21', date:'17/06', time:'19:00', group:'K', channel:'M6 & beIN Sports', home:'Portugal 🇵🇹', away:'Rép. Dém. Congo 🇨🇩'},
+  {id:'g22', date:'17/06', time:'22:00', group:'L', channel:'M6 & beIN Sports', home:'Angleterre \u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}', away:'Croatie 🇭🇷'},
+  {id:'g23', date:'18/06', time:'01:00', group:'L', channel:'beIN Sports', home:'Ghana 🇬🇭', away:'Panama 🇵🇦'},
+  {id:'g24', date:'18/06', time:'04:00', group:'K', channel:'beIN Sports', home:'Ouzbékistan 🇺🇿', away:'Colombie 🇨🇴'},
+  {id:'g25', date:'18/06', time:'18:00', group:'A', channel:'M6 & beIN Sports', home:'Rép. tchèque 🇨🇿', away:'Afrique du Sud 🇿🇦'},
+  {id:'g26', date:'18/06', time:'21:00', group:'B', channel:'M6 & beIN Sports', home:'Suisse 🇨🇭', away:'Bosnie-Herzégovine 🇧🇦'},
+  {id:'g27', date:'19/06', time:'00:00', group:'B', channel:'beIN Sports', home:'Canada 🇨🇦', away:'Qatar 🇶🇦'},
+  {id:'g28', date:'19/06', time:'03:00', group:'A', channel:'beIN Sports', home:'Mexique 🇲🇽', away:'Corée du Sud 🇰🇷'},
+  {id:'g29', date:'19/06', time:'21:00', group:'D', channel:'M6 & beIN Sports', home:'États-Unis 🇺🇸', away:'Australie 🇦🇺'},
+  {id:'g30', date:'20/06', time:'00:00', group:'C', channel:'M6 & beIN Sports', home:'Écosse \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}', away:'Maroc 🇲🇦'},
+  {id:'g31', date:'20/06', time:'03:00', group:'C', channel:'M6 & beIN Sports', home:'Brésil 🇧🇷', away:'Haïti 🇭🇹'},
+  {id:'g32', date:'20/06', time:'06:00', group:'D', channel:'beIN Sports', home:'Turquie 🇹🇷', away:'Paraguay 🇵🇾'},
+  {id:'g33', date:'20/06', time:'19:00', group:'F', channel:'M6 & beIN Sports', home:'Pays-Bas 🇳🇱', away:'Suède 🇸🇪'},
+  {id:'g34', date:'20/06', time:'22:00', group:'E', channel:'M6 & beIN Sports', home:'Allemagne 🇩🇪', away:"Côte d'Ivoire 🇨🇮"},
+  {id:'g35', date:'21/06', time:'02:00', group:'E', channel:'beIN Sports', home:'Équateur 🇪🇨', away:'Curaçao 🇨🇼'},
+  {id:'g36', date:'21/06', time:'06:00', group:'F', channel:'beIN Sports', home:'Tunisie 🇹🇳', away:'Japon 🇯🇵'},
+  {id:'g37', date:'21/06', time:'18:00', group:'H', channel:'M6 & beIN Sports', home:'Espagne 🇪🇸', away:'Arabie saoudite 🇸🇦'},
+  {id:'g38', date:'21/06', time:'21:00', group:'G', channel:'M6 & beIN Sports', home:'Belgique 🇧🇪', away:'Iran 🇮🇷'},
+  {id:'g39', date:'22/06', time:'00:00', group:'H', channel:'beIN Sports', home:'Uruguay 🇺🇾', away:'Cap-Vert 🇨🇻'},
+  {id:'g40', date:'22/06', time:'03:00', group:'G', channel:'beIN Sports', home:'Nouvelle-Zélande 🇳🇿', away:'Égypte 🇪🇬'},
+  {id:'g41', date:'22/06', time:'19:00', group:'J', channel:'M6 & beIN Sports', home:'Argentine 🇦🇷', away:'Autriche 🇦🇹'},
+  {id:'g42', date:'22/06', time:'23:00', group:'I', channel:'M6 & beIN Sports', home:'France 🇫🇷', away:'Irak 🇮🇶'},
+  {id:'g43', date:'23/06', time:'02:00', group:'I', channel:'beIN Sports', home:'Norvège 🇳🇴', away:'Sénégal 🇸🇳'},
+  {id:'g44', date:'23/06', time:'05:00', group:'J', channel:'beIN Sports', home:'Jordanie 🇯🇴', away:'Algérie 🇩🇿'},
+  {id:'g45', date:'23/06', time:'19:00', group:'K', channel:'M6 & beIN Sports', home:'Portugal 🇵🇹', away:'Ouzbékistan 🇺🇿'},
+  {id:'g46', date:'23/06', time:'22:00', group:'L', channel:'M6 & beIN Sports', home:'Angleterre \u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}', away:'Ghana 🇬🇭'},
+  {id:'g47', date:'24/06', time:'01:00', group:'L', channel:'beIN Sports', home:'Panama 🇵🇦', away:'Croatie 🇭🇷'},
+  {id:'g48', date:'24/06', time:'04:00', group:'K', channel:'beIN Sports', home:'Colombie 🇨🇴', away:'Rép. Dém. Congo 🇨🇩'},
+  {id:'g49', date:'24/06', time:'21:00', group:'B', channel:'M6 & beIN Sports', home:'Suisse 🇨🇭', away:'Canada 🇨🇦'},
+  {id:'g50', date:'24/06', time:'21:00', group:'B', channel:'beIN Sports', home:'Bosnie-Herzégovine 🇧🇦', away:'Qatar 🇶🇦'},
+  {id:'g51', date:'25/06', time:'00:00', group:'C', channel:'beIN Sports', home:'Maroc 🇲🇦', away:'Haïti 🇭🇹'},
+  {id:'g52', date:'25/06', time:'00:00', group:'C', channel:'beIN Sports', home:'Écosse \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}', away:'Brésil 🇧🇷'},
+  {id:'g53', date:'25/06', time:'03:00', group:'A', channel:'beIN Sports', home:'Rép. tchèque 🇨🇿', away:'Mexique 🇲🇽'},
+  {id:'g54', date:'25/06', time:'03:00', group:'A', channel:'beIN Sports', home:'Afrique du Sud 🇿🇦', away:'Corée du Sud 🇰🇷'},
+  {id:'g55', date:'25/06', time:'22:00', group:'E', channel:'M6 & beIN Sports', home:'Équateur 🇪🇨', away:'Allemagne 🇩🇪'},
+  {id:'g56', date:'25/06', time:'22:00', group:'E', channel:'beIN Sports', home:'Curaçao 🇨🇼', away:"Côte d'Ivoire 🇨🇮"},
+  {id:'g57', date:'26/06', time:'01:00', group:'F', channel:'M6 & beIN Sports', home:'Tunisie 🇹🇳', away:'Pays-Bas 🇳🇱'},
+  {id:'g58', date:'26/06', time:'01:00', group:'F', channel:'beIN Sports', home:'Japon 🇯🇵', away:'Suède 🇸🇪'},
+  {id:'g59', date:'26/06', time:'04:00', group:'D', channel:'beIN Sports', home:'Turquie 🇹🇷', away:'États-Unis 🇺🇸'},
+  {id:'g60', date:'26/06', time:'04:00', group:'D', channel:'beIN Sports', home:'Paraguay 🇵🇾', away:'Australie 🇦🇺'},
+  {id:'g61', date:'26/06', time:'21:00', group:'I', channel:'M6 & beIN Sports', home:'Norvège 🇳🇴', away:'France 🇫🇷'},
+  {id:'g62', date:'26/06', time:'21:00', group:'I', channel:'beIN Sports', home:'Sénégal 🇸🇳', away:'Irak 🇮🇶'},
+  {id:'g63', date:'27/06', time:'02:00', group:'H', channel:'M6 & beIN Sports', home:'Uruguay 🇺🇾', away:'Espagne 🇪🇸'},
+  {id:'g64', date:'27/06', time:'02:00', group:'H', channel:'beIN Sports', home:'Cap-Vert 🇨🇻', away:'Arabie saoudite 🇸🇦'},
+  {id:'g65', date:'27/06', time:'05:00', group:'G', channel:'beIN Sports', home:'Égypte 🇪🇬', away:'Iran 🇮🇷'},
+  {id:'g66', date:'27/06', time:'05:00', group:'G', channel:'beIN Sports', home:'Nouvelle-Zélande 🇳🇿', away:'Belgique 🇧🇪'},
+  {id:'g67', date:'27/06', time:'23:00', group:'L', channel:'M6 & beIN Sports', home:'Panama 🇵🇦', away:'Angleterre \u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'},
+  {id:'g68', date:'27/06', time:'23:00', group:'L', channel:'beIN Sports', home:'Croatie 🇭🇷', away:'Ghana 🇬🇭'},
+  {id:'g69', date:'28/06', time:'01:30', group:'K', channel:'M6 & beIN Sports', home:'Colombie 🇨🇴', away:'Portugal 🇵🇹'},
+  {id:'g70', date:'28/06', time:'01:30', group:'K', channel:'beIN Sports', home:'Rép. Dém. Congo 🇨🇩', away:'Ouzbékistan 🇺🇿'},
+  {id:'g71', date:'28/06', time:'04:00', group:'J', channel:'beIN Sports', home:'Jordanie 🇯🇴', away:'Argentine 🇦🇷'},
+  {id:'g72', date:'28/06', time:'04:00', group:'J', channel:'beIN Sports', home:'Algérie 🇩🇿', away:'Autriche 🇦🇹'},
+];
+
+// Phase à élimination directe
+const KO_MATCHES = [
+  {id:'S1',  shortLabel:'S1',  stage:'16e de finale', date:'28/06', time:'21:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'A',pos:2}, away:{type:'pos',group:'B',pos:2}},
+  {id:'S2',  shortLabel:'S2',  stage:'16e de finale', date:'29/06', time:'19:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'C',pos:1}, away:{type:'pos',group:'F',pos:2}},
+  {id:'S3',  shortLabel:'S3',  stage:'16e de finale', date:'29/06', time:'22:30', channel:'M6 & beIN Sports', home:{type:'pos',group:'E',pos:1}, away:{type:'third',groups:['A','B','C','D','F']}},
+  {id:'S4',  shortLabel:'S4',  stage:'16e de finale', date:'30/06', time:'03:00', channel:'beIN Sports', home:{type:'pos',group:'F',pos:1}, away:{type:'pos',group:'C',pos:2}},
+  {id:'S5',  shortLabel:'S5',  stage:'16e de finale', date:'30/06', time:'19:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'E',pos:2}, away:{type:'pos',group:'I',pos:2}},
+  {id:'S6',  shortLabel:'S6',  stage:'16e de finale', date:'30/06', time:'23:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'I',pos:1}, away:{type:'third',groups:['C','D','F','G','H']}},
+  {id:'S7',  shortLabel:'S7',  stage:'16e de finale', date:'01/07', time:'03:00', channel:'beIN Sports', home:{type:'pos',group:'A',pos:1}, away:{type:'third',groups:['C','E','F','H','I']}},
+  {id:'S8',  shortLabel:'S8',  stage:'16e de finale', date:'01/07', time:'18:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'L',pos:1}, away:{type:'third',groups:['E','H','I','J','K']}},
+  {id:'S9',  shortLabel:'S9',  stage:'16e de finale', date:'01/07', time:'22:00', channel:'beIN Sports', home:{type:'pos',group:'G',pos:1}, away:{type:'third',groups:['A','E','H','I','J']}},
+  {id:'S10', shortLabel:'S10', stage:'16e de finale', date:'02/07', time:'02:00', channel:'beIN Sports', home:{type:'pos',group:'D',pos:1}, away:{type:'third',groups:['B','E','F','I','J']}},
+  {id:'S11', shortLabel:'S11', stage:'16e de finale', date:'02/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'H',pos:1}, away:{type:'pos',group:'J',pos:2}},
+  {id:'S12', shortLabel:'S12', stage:'16e de finale', date:'03/07', time:'01:00', channel:'beIN Sports', home:{type:'pos',group:'K',pos:2}, away:{type:'pos',group:'L',pos:2}},
+  {id:'S13', shortLabel:'S13', stage:'16e de finale', date:'03/07', time:'05:00', channel:'beIN Sports', home:{type:'pos',group:'B',pos:1}, away:{type:'third',groups:['E','F','G','I','J']}},
+  {id:'S14', shortLabel:'S14', stage:'16e de finale', date:'03/07', time:'20:00', channel:'M6 & beIN Sports', home:{type:'pos',group:'D',pos:2}, away:{type:'pos',group:'G',pos:2}},
+  {id:'S15', shortLabel:'S15', stage:'16e de finale', date:'04/07', time:'00:00', channel:'beIN Sports', home:{type:'pos',group:'J',pos:1}, away:{type:'pos',group:'H',pos:2}},
+  {id:'S16', shortLabel:'S16', stage:'16e de finale', date:'04/07', time:'03:30', channel:'beIN Sports', home:{type:'pos',group:'K',pos:1}, away:{type:'third',groups:['D','E','I','J','L']}},
+
+  {id:'H1', shortLabel:'H1', stage:'8e de finale', date:'04/07', time:'19:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S1'}, away:{type:'winner',ref:'S2'}},
+  {id:'H2', shortLabel:'H2', stage:'8e de finale', date:'04/07', time:'23:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S3'}, away:{type:'winner',ref:'S4'}},
+  {id:'H3', shortLabel:'H3', stage:'8e de finale', date:'05/07', time:'22:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S5'}, away:{type:'winner',ref:'S6'}},
+  {id:'H4', shortLabel:'H4', stage:'8e de finale', date:'06/07', time:'02:00', channel:'beIN Sports', home:{type:'winner',ref:'S7'}, away:{type:'winner',ref:'S8'}},
+  {id:'H5', shortLabel:'H5', stage:'8e de finale', date:'06/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S9'}, away:{type:'winner',ref:'S10'}},
+  {id:'H6', shortLabel:'H6', stage:'8e de finale', date:'07/07', time:'02:00', channel:'beIN Sports', home:{type:'winner',ref:'S11'}, away:{type:'winner',ref:'S12'}},
+  {id:'H7', shortLabel:'H7', stage:'8e de finale', date:'07/07', time:'18:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S13'}, away:{type:'winner',ref:'S14'}},
+  {id:'H8', shortLabel:'H8', stage:'8e de finale', date:'07/07', time:'22:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'S15'}, away:{type:'winner',ref:'S16'}},
+
+  {id:'Q1', shortLabel:'Q1', stage:'Quart de finale', date:'09/07', time:'22:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'H1'}, away:{type:'winner',ref:'H2'}},
+  {id:'Q2', shortLabel:'Q2', stage:'Quart de finale', date:'10/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'H3'}, away:{type:'winner',ref:'H4'}},
+  {id:'Q3', shortLabel:'Q3', stage:'Quart de finale', date:'11/07', time:'23:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'H5'}, away:{type:'winner',ref:'H6'}},
+  {id:'Q4', shortLabel:'Q4', stage:'Quart de finale', date:'12/07', time:'03:00', channel:'beIN Sports', home:{type:'winner',ref:'H7'}, away:{type:'winner',ref:'H8'}},
+
+  {id:'D1', shortLabel:'D1', stage:'Demi-finale', date:'14/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'Q1'}, away:{type:'winner',ref:'Q2'}},
+  {id:'D2', shortLabel:'D2', stage:'Demi-finale', date:'15/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'Q3'}, away:{type:'winner',ref:'Q4'}},
+
+  {id:'P3', shortLabel:'P3', stage:'Match pour la 3e place', date:'18/07', time:'23:00', channel:'M6 & beIN Sports', home:{type:'loser',ref:'D1'}, away:{type:'loser',ref:'D2'}},
+  {id:'FIN', shortLabel:'Finale', stage:'Finale', date:'19/07', time:'21:00', channel:'M6 & beIN Sports', home:{type:'winner',ref:'D1'}, away:{type:'winner',ref:'D2'}},
+];
+
+/* ================= ÉTAT & PERSISTANCE ================= */
+
+const STORAGE_KEY = 'cdm2026-state-v1';
+
+let state = {
+  scores: {},        // matchId -> {h:Number, a:Number}
+  koScores: {},       // matchId -> {h:Number, a:Number, pen:'home'|'away'|null}
+  thirdAssign: {},     // matchId -> nom de l'équipe assignée (pour les places "3e groupe")
+  manualOrder: {},     // group -> [team1, team2, team3, team4]
+  koManual: {},        // clé (matchId-home/away) -> nom de l'équipe choisie manuellement
+  scorers: {}          // matchId -> {home: "buteurs équipe domicile", away: "buteurs équipe extérieure"} (séparés par des virgules)
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  }catch(e){ console.warn('Impossible de charger les données sauvegardées', e); }
+}
+
+let saveTimeout = null;
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const ind = document.getElementById('save-indicator');
+  ind.classList.add('show');
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(()=>ind.classList.remove('show'), 900);
+}
+
+/* ================= CLASSEMENTS ================= */
+
+function computeStats(group){
+  const teams = GROUPS[group];
+  const stats = {};
+  teams.forEach(t => stats[t] = {team:t, j:0, g:0, n:0, p:0, bp:0, bc:0, diff:0, pts:0});
+
+  GROUP_MATCHES.filter(m => m.group === group).forEach(m => {
+    const sc = state.scores[m.id];
+    if(!sc || sc.h === null || sc.h === undefined || sc.a === null || sc.a === undefined || sc.h === '' || sc.a === '') return;
+    const h = Number(sc.h), a = Number(sc.a);
+    if(isNaN(h) || isNaN(a)) return;
+
+    const sh = stats[m.home], sa = stats[m.away];
+    sh.j++; sa.j++;
+    sh.bp += h; sh.bc += a;
+    sa.bp += a; sa.bc += h;
+    if(h > a){ sh.g++; sh.pts += 3; sa.p++; }
+    else if(h < a){ sa.g++; sa.pts += 3; sh.p++; }
+    else { sh.n++; sa.n++; sh.pts++; sa.pts++; }
+  });
+
+  Object.values(stats).forEach(s => s.diff = s.bp - s.bc);
+  return stats;
+}
+
+// Ordre automatique (Pts, Diff, Buts pour, alphabétique)
+function autoOrder(group){
+  const stats = computeStats(group);
+  return [...GROUPS[group]].sort((a,b)=>{
+    const sa = stats[a], sb = stats[b];
+    if(sb.pts !== sa.pts) return sb.pts - sa.pts;
+    if(sb.diff !== sa.diff) return sb.diff - sa.diff;
+    if(sb.bp !== sa.bp) return sb.bp - sa.bp;
+    return a.localeCompare(b);
+  });
+}
+
+// Ordre affiché = ordre manuel si défini, sinon ordre auto
+function displayedOrder(group){
+  const manual = state.manualOrder[group];
+  const auto = autoOrder(group);
+  if(manual && manual.length === auto.length && manual.every(t => auto.includes(t))){
+    return manual;
+  }
+  return auto;
+}
+
+function getTeamAtPosition(group, pos){
+  const order = displayedOrder(group);
+  return order[pos-1];
+}
+
+/* ================= MEILLEURS 3e ================= */
+
+function bestThirds(){
+  const stats = {};
+  Object.keys(GROUPS).forEach(g => stats[g] = computeStats(g));
+  const thirds = Object.keys(GROUPS).map(g => {
+    const team = getTeamAtPosition(g,3);
+    return Object.assign({group:g}, stats[g][team]);
+  });
+  thirds.sort((a,b)=>{
+    if(b.pts !== a.pts) return b.pts - a.pts;
+    if(b.diff !== a.diff) return b.diff - a.diff;
+    if(b.bp !== a.bp) return b.bp - a.bp;
+    return a.group.localeCompare(b.group);
+  });
+  return thirds;
+}
+
+/* ================= RÉSOLUTION PHASE FINALE ================= */
+
+function getKoMatch(id){ return KO_MATCHES.find(m => m.id === id); }
+
+// Attribue une clé unique aux refs "3e/vainqueur/perdant" pour le stockage des sélections manuelles
+function assignKoKeys(){
+  KO_MATCHES.forEach(m => {
+    if(m.home.type === 'third' || m.home.type === 'winner' || m.home.type === 'loser') m.home._key = m.id + '-home';
+    if(m.away.type === 'third' || m.away.type === 'winner' || m.away.type === 'loser') m.away._key = m.id + '-away';
+  });
+}
+
+// Renvoie {team: nomOuNull, label: texteAffiché}
+function resolveRef(ref){
+  if(ref.type === 'pos'){
+    const team = getTeamAtPosition(ref.group, ref.pos);
+    const label = (ref.pos===1?'1er':'2e') + ' Gr.' + ref.group;
+    return {team: team || null, label: label};
+  }
+  if(ref.type === 'third'){
+    const assigned = state.thirdAssign[ref._key];
+    const label = '3e ' + ref.groups.join('/');
+    return {team: assigned || null, label: label};
+  }
+  if(ref.type === 'winner' || ref.type === 'loser'){
+    const m = getKoMatch(ref.ref);
+    const result = getMatchResult(m);
+    const autoTeam = ref.type === 'winner' ? (result.winner || null) : (result.loser || null);
+    const label = (ref.type === 'winner' ? 'Vainqueur ' : 'Perdant ') + m.shortLabel;
+    const manual = ref._key ? (state.koManual[ref._key] || null) : null;
+    return {team: manual || autoTeam || null, label: label, autoTeam: autoTeam, manual: !!manual};
+  }
+  return {team:null, label:'?'};
+}
+
+// Calcule le résultat (vainqueur/perdant) d'un match KO, si déterminable
+function getMatchResult(m){
+  const sc = state.koScores[m.id] || {};
+  const home = resolveRef(m.home);
+  const away = resolveRef(m.away);
+  if(!home.team || !away.team) return {winner:null, loser:null, home:home, away:away};
+  const h = sc.h, a = sc.a;
+  if(h === undefined || h === null || h === '' || a === undefined || a === null || a === ''){
+    return {winner:null, loser:null, home:home, away:away};
+  }
+  const hN = Number(h), aN = Number(a);
+  if(isNaN(hN) || isNaN(aN)) return {winner:null, loser:null, home:home, away:away};
+
+  if(hN > aN) return {winner:home.team, loser:away.team, home:home, away:away};
+  if(aN > hN) return {winner:away.team, loser:home.team, home:home, away:away};
+  // égalité -> tirs au but
+  if(sc.pen === 'home') return {winner:home.team, loser:away.team, home:home, away:away, penalty:true};
+  if(sc.pen === 'away') return {winner:away.team, loser:home.team, home:home, away:away, penalty:true};
+  return {winner:null, loser:null, home:home, away:away, tied:true};
+}
+
+/* ================= UTILITAIRE : PRESERVATION DU FOCUS ================= */
+// Evite la perte de focus (et la fermeture du clavier virtuel sur mobile/tablette)
+// lorsqu'un re-rendu reconstruit le champ en cours de saisie.
+function preserveFocus(fn){
+  const active = document.activeElement;
+  let info = null;
+  if(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT')){
+    info = {
+      cls: (active.className || '').split(' ')[0],
+      match: active.dataset.match,
+      side: active.dataset.side,
+      key: active.dataset.key,
+      selStart: (typeof active.selectionStart === 'number') ? active.selectionStart : null,
+      selEnd: (typeof active.selectionEnd === 'number') ? active.selectionEnd : null
+    };
+  }
+  fn();
+  if(info && info.cls){
+    let sel = '.' + info.cls;
+    if(info.match !== undefined) sel += `[data-match="${info.match}"]`;
+    if(info.side !== undefined) sel += `[data-side="${info.side}"]`;
+    if(info.key !== undefined) sel += `[data-key="${info.key}"]`;
+    const target = document.querySelector(sel);
+    if(target){
+      target.focus();
+      if(info.selStart !== null && target.setSelectionRange){
+        try{ target.setSelectionRange(info.selStart, info.selEnd); }catch(e){}
+      }
+    }
+  }
+}
+
+/* ================= RENDU : CALENDRIER ================= */
+
+function renderCalendar(){
+  const el = document.getElementById('view-calendar');
+  let html = '<div class="info-box">Saisis le score de chaque match au fur et à mesure des résultats. Les classements et la phase finale se mettent à jour automatiquement.</div>';
+
+  let currentDate = null;
+  GROUP_MATCHES.forEach(m => {
+    if(m.date !== currentDate){
+      if(currentDate !== null) html += '</div>';
+      currentDate = m.date;
+      html += '<div class="date-group"><p class="date-title">' + formatDate(m.date) + '</p>';
+    }
+    const sc = state.scores[m.id] || {};
+    const hVal = (sc.h===undefined||sc.h===null) ? '' : sc.h;
+    const aVal = (sc.a===undefined||sc.a===null) ? '' : sc.a;
+    const scorerEntry = getScorerEntry(m.id);
+    html += `
+      <div class="match-card">
+        <div class="match-meta">
+          <span class="badge">Groupe ${m.group}</span>
+          <span>${m.time}</span>
+          <span class="channel">${m.channel}</span>
+        </div>
+        <div class="teams-row">
+          <div class="team">${m.home}</div>
+          <div class="score-inputs">
+            <input type="number" min="0" max="20" inputmode="numeric" value="${hVal}" data-match="${m.id}" data-side="h" class="group-score">
+            <span class="score-sep">-</span>
+            <input type="number" min="0" max="20" inputmode="numeric" value="${aVal}" data-match="${m.id}" data-side="a" class="group-score">
+          </div>
+          <div class="team away">${m.away}</div>
+        </div>
+        <div class="scorers-row">
+          <input type="text" class="scorer-input" data-match="${m.id}" data-side="home" placeholder="⚽ ${m.home}" value="${escapeHtml(scorerEntry.home || '')}">
+          <input type="text" class="scorer-input" data-match="${m.id}" data-side="away" placeholder="⚽ ${m.away}" value="${escapeHtml(scorerEntry.away || '')}">
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+
+  el.querySelectorAll('.group-score').forEach(input => {
+    input.addEventListener('input', e => {
+      const id = e.target.dataset.match;
+      const side = e.target.dataset.side;
+      const val = e.target.value;
+      if(!state.scores[id]) state.scores[id] = {h:'', a:''};
+      state.scores[id][side] = val === '' ? '' : Number(val);
+      saveState();
+      preserveFocus(() => { renderStandings(); renderKnockout(); });
+    });
+  });
+
+  attachScorerListeners(el);
+}
+
+function formatDate(dmy){
+  const [d,m] = dmy.split('/');
+  const mois = ['','janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  return parseInt(d,10) + ' ' + mois[parseInt(m,10)] + ' 2026';
+}
+
+/* ================= RENDU : CLASSEMENTS ================= */
+
+function renderStandings(){
+  const el = document.getElementById('view-standings');
+  let html = `
+    <div class="legend">
+      <span><i class="q1"></i> 1er du groupe</span>
+      <span><i class="q2"></i> 2e du groupe</span>
+    </div>
+    <div class="info-box">Classement calculé automatiquement (points, différence de buts, buts marqués). Utilise les flèches ▲▼ pour corriger l'ordre en cas d'égalité (confrontation directe, etc.).</div>
+  `;
+
+  Object.keys(GROUPS).forEach(g => {
+    const stats = computeStats(g);
+    const order = displayedOrder(g);
+    html += `<div class="group-block"><h3>Groupe ${g} <span class="reset-link" data-group="${g}">réinitialiser l'ordre</span></h3>
+      <table class="standings">
+        <thead><tr>
+          <th style="width:18px"></th>
+          <th style="text-align:left">Équipe</th>
+          <th>J</th><th>G</th><th>N</th><th>P</th><th>BP</th><th>BC</th><th>Diff</th><th>Pts</th>
+        </tr></thead>
+        <tbody>`;
+    order.forEach((team,i) => {
+      const s = stats[team];
+      const rowClass = i===0 ? 'q-1' : (i===1 ? 'q-2' : '');
+      html += `<tr class="${rowClass}">
+        <td><div class="order-btns">
+          <button data-group="${g}" data-idx="${i}" data-dir="-1" ${i===0?'disabled':''}>▲</button>
+          <button data-group="${g}" data-idx="${i}" data-dir="1" ${i===order.length-1?'disabled':''}>▼</button>
+        </div></td>
+        <td class="team-name">${team}</td>
+        <td>${s.j}</td><td>${s.g}</td><td>${s.n}</td><td>${s.p}</td>
+        <td>${s.bp}</td><td>${s.bc}</td><td>${s.diff>0?'+':''}${s.diff}</td>
+        <td class="pts">${s.pts}</td>
+      </tr>`;
+    });
+    html += '</tbody></table></div>';
+  });
+
+  // Tableau des meilleurs 3e
+  const thirds = bestThirds();
+  html += '<div class="stage-title">Classement des meilleurs 3e (8 qualifiés)</div>';
+  html += "<div class=\"info-box\">Les 8 lignes en vert sont provisoirement qualifiées pour les 16es de finale. Une fois ce classement définitif, va dans l'onglet « Phase finale » pour assigner chaque 3e qualifié à sa place dans le tableau.</div>";
+  html += `<table class="third-table"><thead><tr>
+      <th>#</th><th style="text-align:left">Équipe</th><th>Gr.</th><th>J</th><th>Pts</th><th>Diff</th><th>BP</th>
+    </tr></thead><tbody>`;
+  thirds.forEach((t,i) => {
+    html += `<tr class="${i<8?'qualified':''}">
+      <td>${i+1}</td><td class="team-name">${t.team}</td><td>${t.group}</td>
+      <td>${t.j}</td><td>${t.pts}</td><td>${t.diff>0?'+':''}${t.diff}</td><td>${t.bp}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+
+  // Classement des buteurs
+  html += '<div class="stage-title">⚽ Classement des buteurs</div>';
+  html += "<div class=\"info-box\">Pour chaque match, renseigne le ou les noms des buteurs de chaque équipe (séparés par une virgule) dans le champ correspondant, en phase de groupes comme en phase finale. Le pays de chaque buteur est associé automatiquement à son équipe. Ce classement se met à jour automatiquement.</div>";
+  html += '<div id="scorer-table-container"></div>';
+
+  el.innerHTML = html;
+  updateScorerTable();
+
+  // Boutons réinitialiser ordre
+  el.querySelectorAll('.reset-link').forEach(link => {
+    link.addEventListener('click', e => {
+      delete state.manualOrder[e.target.dataset.group];
+      saveState();
+      renderStandings();
+      renderKnockout();
+    });
+  });
+
+  // Flèches de réordonnancement manuel
+  el.querySelectorAll('.order-btns button').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const g = e.target.dataset.group;
+      const idx = parseInt(e.target.dataset.idx,10);
+      const dir = parseInt(e.target.dataset.dir,10);
+      const order = [...displayedOrder(g)];
+      const target = idx + dir;
+      if(target < 0 || target >= order.length) return;
+      [order[idx], order[target]] = [order[target], order[idx]];
+      state.manualOrder[g] = order;
+      saveState();
+      renderStandings();
+      renderKnockout();
+    });
+  });
+}
+
+/* ================= CLASSEMENT DES BUTEURS ================= */
+
+// Récupère l'entrée de buteurs d'un match sous la forme {home, away}, quel que soit l'état stocké
+function getScorerEntry(matchId){
+  const entry = state.scorers[matchId];
+  return (entry && typeof entry === 'object') ? entry : {};
+}
+
+// Branche les écouteurs sur les champs « buteurs » (domicile/extérieur) d'une vue
+function attachScorerListeners(el){
+  el.querySelectorAll('.scorer-input').forEach(input => {
+    input.addEventListener('input', e => {
+      const mid = e.target.dataset.match;
+      const side = e.target.dataset.side;
+      if(!state.scorers[mid] || typeof state.scorers[mid] !== 'object') state.scorers[mid] = {home:'', away:''};
+      state.scorers[mid][side] = e.target.value;
+      saveState();
+      updateScorerTable();
+    });
+  });
+}
+
+function computeScorers(){
+  const counts = {};
+
+  function addEntry(str, country){
+    if(!str || !country) return;
+    str.split(',').forEach(name => {
+      const n = name.trim();
+      if(!n) return;
+      const key = n + '||' + country;
+      if(!counts[key]) counts[key] = {name:n, country:country, goals:0};
+      counts[key].goals++;
+    });
+  }
+
+  GROUP_MATCHES.forEach(m => {
+    const entry = getScorerEntry(m.id);
+    addEntry(entry.home, m.home);
+    addEntry(entry.away, m.away);
+  });
+
+  KO_MATCHES.forEach(m => {
+    const entry = getScorerEntry(m.id);
+    if(!entry.home && !entry.away) return;
+    const home = resolveRef(m.home);
+    const away = resolveRef(m.away);
+    addEntry(entry.home, home.team);
+    addEntry(entry.away, away.team);
+  });
+
+  return Object.values(counts)
+    .sort((a,b) => b.goals - a.goals || a.name.localeCompare(b.name));
+}
+
+function updateScorerTable(){
+  const el = document.getElementById('scorer-table-container');
+  if(!el) return;
+  const scorers = computeScorers();
+  if(scorers.length === 0){
+    el.innerHTML = '<p class="empty-msg">Aucun buteur renseigné pour le moment.</p>';
+    return;
+  }
+  let html = `<table class="third-table"><thead><tr>
+      <th>#</th><th style="text-align:left">Buteur</th><th style="text-align:left">Pays</th><th>Buts</th>
+    </tr></thead><tbody>`;
+  scorers.forEach((s,i) => {
+    html += `<tr><td>${i+1}</td><td class="team-name">${escapeHtml(s.name)}</td><td class="team-name">${escapeHtml(s.country)}</td><td>${s.goals}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+/* ================= RENDU : PHASE FINALE ================= */
+
+function renderKnockout(){
+  const el = document.getElementById('view-knockout');
+  let html = "<div class=\"info-box\">Les places « 1er / 2e de groupe » se mettent à jour automatiquement selon le classement. Pour les places « 3e de groupe », choisis l'équipe qualifiée dans la liste déroulante (voir le classement des meilleurs 3e dans l'onglet Classements). À partir des 8es de finale, les vainqueurs/perdants sont reportés automatiquement une fois les scores saisis — mais tu peux aussi forcer une équipe qualifiée via la liste déroulante sous chaque match (utile en cas d'erreur ou pour anticiper).</div>";
+
+  let currentStage = null;
+  KO_MATCHES.forEach(m => {
+    if(m.stage !== currentStage){
+      currentStage = m.stage;
+      html += `<div class="stage-title">${currentStage}</div>`;
+    }
+
+    // attribuer une clé unique aux refs pour le stockage des sélections manuelles
+    if(m.home.type === 'third' || m.home.type === 'winner' || m.home.type === 'loser') m.home._key = m.id + '-home';
+    if(m.away.type === 'third' || m.away.type === 'winner' || m.away.type === 'loser') m.away._key = m.id + '-away';
+
+    const home = resolveRef(m.home);
+    const away = resolveRef(m.away);
+    const sc = state.koScores[m.id] || {};
+    const hVal = (sc.h===undefined||sc.h===null) ? '' : sc.h;
+    const aVal = (sc.a===undefined||sc.a===null) ? '' : sc.a;
+    const result = getMatchResult(m);
+
+    html += `<div class="match-card">
+      <div class="match-meta">
+        <span class="badge stage">${m.shortLabel}</span>
+        <span>${formatDate(m.date)} • ${m.time}</span>
+        <span class="channel">${m.channel}</span>
+      </div>
+      <div class="teams-row">
+        <div class="team">${home.team || home.label}<span class="tag">${home.label}</span></div>
+        <div class="score-inputs">
+          <input type="number" min="0" max="20" inputmode="numeric" value="${hVal}" data-match="${m.id}" data-side="h" class="ko-score" ${home.team && away.team ? '' : 'disabled'}>
+          <span class="score-sep">-</span>
+          <input type="number" min="0" max="20" inputmode="numeric" value="${aVal}" data-match="${m.id}" data-side="a" class="ko-score" ${home.team && away.team ? '' : 'disabled'}>
+        </div>
+        <div class="team away">${away.team || away.label}<span class="tag">${away.label}</span></div>
+      </div>`;
+
+    // Sélecteur pour les places "3e de groupe"
+    if(m.home.type === 'third'){
+      html += renderThirdSelect(m.home);
+    }
+    if(m.away.type === 'third'){
+      html += renderThirdSelect(m.away);
+    }
+
+    // Sélecteur manuel pour les vainqueurs/perdants (8e de finale -> finale)
+    if(m.home.type === 'winner' || m.home.type === 'loser'){
+      html += renderKoSelect(m.home, home);
+    }
+    if(m.away.type === 'winner' || m.away.type === 'loser'){
+      html += renderKoSelect(m.away, away);
+    }
+
+    // Tirs au but si égalité
+    if(result.tied || (result.penalty)){
+      html += `<div class="pen-row">⚽ Match nul → vainqueur aux tirs au but :
+        <select data-match="${m.id}" class="pen-select">
+          <option value="">—</option>
+          <option value="home" ${sc.pen==='home'?'selected':''}>${home.team}</option>
+          <option value="away" ${sc.pen==='away'?'selected':''}>${away.team}</option>
+        </select>
+      </div>`;
+    }
+
+    // Saisie des buteurs (un champ par équipe)
+    const scorerEntry = getScorerEntry(m.id);
+    html += `<div class="scorers-row">
+      <input type="text" class="scorer-input" data-match="${m.id}" data-side="home" placeholder="⚽ ${escapeHtml(home.team || home.label)}" value="${escapeHtml(scorerEntry.home || '')}">
+      <input type="text" class="scorer-input" data-match="${m.id}" data-side="away" placeholder="⚽ ${escapeHtml(away.team || away.label)}" value="${escapeHtml(scorerEntry.away || '')}">
+    </div>`;
+
+    html += '</div>';
+  });
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.ko-score').forEach(input => {
+    input.addEventListener('input', e => {
+      const id = e.target.dataset.match;
+      const side = e.target.dataset.side;
+      const val = e.target.value;
+      if(!state.koScores[id]) state.koScores[id] = {h:'', a:'', pen:null};
+      state.koScores[id][side] = val === '' ? '' : Number(val);
+      state.koScores[id].pen = null;
+      saveState();
+      preserveFocus(renderKnockout);
+    });
+  });
+
+  el.querySelectorAll('.pen-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const id = e.target.dataset.match;
+      if(!state.koScores[id]) state.koScores[id] = {h:'', a:'', pen:null};
+      state.koScores[id].pen = e.target.value || null;
+      saveState();
+      preserveFocus(renderKnockout);
+    });
+  });
+
+  el.querySelectorAll('.third-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const key = e.target.dataset.key;
+      state.thirdAssign[key] = e.target.value || null;
+      saveState();
+      preserveFocus(renderKnockout);
+    });
+  });
+
+  el.querySelectorAll('.ko-select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const key = e.target.dataset.key;
+      state.koManual[key] = e.target.value || null;
+      saveState();
+      preserveFocus(renderKnockout);
+    });
+  });
+
+  attachScorerListeners(el);
+}
+
+function renderThirdSelect(ref){
+  const thirds = bestThirds();
+  const eligible = thirds.filter(t => ref.groups.includes(t.group));
+  let options = '<option value="">— choisir le 3e qualifié —</option>';
+  eligible.forEach(t => {
+    const sel = state.thirdAssign[ref._key] === t.team ? 'selected' : '';
+    options += `<option value="${escapeHtml(t.team)}" ${sel}>${t.team} (3e Gr.${t.group} — ${t.pts} pts)</option>`;
+  });
+  return `<select class="third-select" data-key="${ref._key}">${options}</select>`;
+}
+
+// Sélecteur manuel pour forcer l'équipe qualifiée d'un match "vainqueur de" / "perdant de"
+function renderKoSelect(ref, resolved){
+  const m = getKoMatch(ref.ref);
+  const candHome = resolveRef(m.home);
+  const candAway = resolveRef(m.away);
+  const autoLabel = resolved.autoTeam ? resolved.autoTeam : 'à déterminer';
+  let options = `<option value="">Automatique (${escapeHtml(autoLabel)})</option>`;
+  [candHome, candAway].forEach(c => {
+    if(c.team){
+      const sel = state.koManual[ref._key] === c.team ? 'selected' : '';
+      options += `<option value="${escapeHtml(c.team)}" ${sel}>${c.team}</option>`;
+    }
+  });
+  return `<select class="ko-select" data-key="${ref._key}">${options}</select>`;
+}
+
+function escapeHtml(str){
+  return String(str).replace(/"/g,'&quot;');
+}
+
+/* ================= NAVIGATION ================= */
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  if(confirm('Effacer tous les scores et toutes les sélections saisis ? Cette action est irréversible.')){
+    state = {scores:{}, koScores:{}, thirdAssign:{}, manualOrder:{}, koManual:{}, scorers:{}};
+    saveState();
+    renderCalendar();
+    renderStandings();
+    renderKnockout();
+  }
+});
+
+/* ================= INITIALISATION ================= */
+
+loadState();
+assignKoKeys();
+renderCalendar();
+renderStandings();
+renderKnockout();
+
+</script>
+</body>
+</html>
